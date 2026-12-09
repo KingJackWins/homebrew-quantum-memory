@@ -22,6 +22,36 @@ class QuantumMemoryLicenceMissingDownloadStrategy < CurlDownloadStrategy
   end
 end
 
+# Used ONLY when a licence IS set and HOMEBREW_CURL_VERBOSE is on: curl would print the licence.
+class QuantumMemoryCurlVerboseDownloadStrategy < CurlDownloadStrategy
+  MESSAGE = "Homebrew stopped before downloading Quantum Memory, because HOMEBREW_CURL_VERBOSE is on and could show your licence on the screen. Run unset HOMEBREW_CURL_VERBOSE, then run the same command again. If you see this message again, ask Jack.".freeze
+
+  def fetch(timeout: nil)
+    raise CurlDownloadStrategyError.new(url, MESSAGE)
+  end
+
+  private
+
+  def resolve_url_basename_time_file_size(url, timeout: nil)
+    [url, parse_basename(url), nil, nil, nil, false]
+  end
+end
+
+# Used ONLY when a licence IS set and HOMEBREW_CURLRC is set: a custom curl config could print or trace it.
+class QuantumMemoryCurlConfigDownloadStrategy < CurlDownloadStrategy
+  MESSAGE = "Homebrew stopped before downloading Quantum Memory, because HOMEBREW_CURLRC is set, and a custom curl setting could show or save your licence. Run unset HOMEBREW_CURLRC, then run the same command again. If you see this message again, ask Jack.".freeze
+
+  def fetch(timeout: nil)
+    raise CurlDownloadStrategyError.new(url, MESSAGE)
+  end
+
+  private
+
+  def resolve_url_basename_time_file_size(url, timeout: nil)
+    [url, parse_basename(url), nil, nil, nil, false]
+  end
+end
+
 class QuantumAgentOs < Formula
   desc "Quantum Agent OS"
   homepage "https://quantummemory.ai"
@@ -29,17 +59,18 @@ class QuantumAgentOs < Formula
   # not curl arguments, so the public licence travels in a header file, not argv.
   # Download and unpack precede Homebrew's install-hook clear.
   # Homebrew clears sensitive variables again before post-install and formula test.
-  # asset: quantum-agent-os-0.5.36-d8f6a217460c.tar.gz
+  # asset: quantum-agent-os-0.5.44-d4bed51f3a06.tar.gz
   # Evaluation can detect absence only: Homebrew defers every present sensitive value.
   # Empty/invalid licences must be rejected by the download provider. With a licence set, no
   # formula code runs at fetch: Homebrew's own curl strategy downloads, the only kind of class it
-  # expands deferred headers for. Without one, the strategy above refuses at download time only.
+  # expands deferred headers for. Without one, or with curl's verbose output on, a strategy above
+  # refuses at download time only.
   # The licence reaches curl through a header FILE (`-H @path`), never its argument list.
-  url "https://dashboard.quantummemory.ai/api/qaos/download/quantum-agent-os-0.5.36-d8f6a217460c.tar.gz",
-      using:   (ENV.key?("HOMEBREW_QUANTUM_LICENCE_AUTH_FILE") || ENV.key?("HOMEBREW_QUANTUM_LICENCE_KEY")) ? nil : QuantumMemoryLicenceMissingDownloadStrategy,
+  url "https://dashboard.quantummemory.ai/api/qaos/download/quantum-agent-os-0.5.44-d4bed51f3a06.tar.gz",
+      using:   (ENV.key?("HOMEBREW_QUANTUM_LICENCE_AUTH_FILE") || ENV.key?("HOMEBREW_QUANTUM_LICENCE_KEY")) ? (!ENV.fetch("HOMEBREW_CURL_VERBOSE", "").b.downcase.match?(/\A(?:\s*|false|no|off|nil|0)\z/) ? QuantumMemoryCurlVerboseDownloadStrategy : (!ENV.fetch("HOMEBREW_CURLRC", "").b.match?(/\A\s*\z/) ? QuantumMemoryCurlConfigDownloadStrategy : nil)) : QuantumMemoryLicenceMissingDownloadStrategy,
       headers: [ENV.key?("HOMEBREW_QUANTUM_LICENCE_AUTH_FILE") ? "@#{ENV.fetch("HOMEBREW_QUANTUM_LICENCE_AUTH_FILE", nil)}" : "Authorization: Bearer #{ENV.fetch("HOMEBREW_QUANTUM_LICENCE_KEY", nil)}"]
-  sha256 "d8f6a217460c38925e1b23d0eb27757799d205907113f3fb2ea017ec8db18160"
-  version "0.5.36"
+  sha256 "d4bed51f3a06206968120c3111fb9da6453092cea153ececac35238aa51e1778"
+  version "0.5.44"
   license :cannot_represent   # proprietary; see LICENSE in the asset
 
   # THE PACK IS SINGLE-ARCHITECTURE, AND THIS IS THE HONEST CONSEQUENCE. The release vendors
@@ -79,7 +110,7 @@ class QuantumAgentOs < Formula
 
   def caveats
     <<~EOS
-      Quantum Memory 0.5.36 is installed. Finish setup with Jack before using it.
+      Quantum Memory 0.5.44 is installed. Finish setup with Jack before using it.
       Save your licence once so that quantum update works:
         quantum license-import --stdin < licence-file
       Replace licence-file with the licence file Jack sent you.

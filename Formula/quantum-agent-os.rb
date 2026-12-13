@@ -59,18 +59,18 @@ class QuantumAgentOs < Formula
   # not curl arguments, so the public licence travels in a header file, not argv.
   # Download and unpack precede Homebrew's install-hook clear.
   # Homebrew clears sensitive variables again before post-install and formula test.
-  # asset: quantum-agent-os-0.5.44-d4bed51f3a06.tar.gz
+  # asset: quantum-agent-os-0.5.45-2bdf68f7f7c7.tar.gz
   # Evaluation can detect absence only: Homebrew defers every present sensitive value.
   # Empty/invalid licences must be rejected by the download provider. With a licence set, no
   # formula code runs at fetch: Homebrew's own curl strategy downloads, the only kind of class it
   # expands deferred headers for. Without one, or with curl's verbose output on, a strategy above
   # refuses at download time only.
   # The licence reaches curl through a header FILE (`-H @path`), never its argument list.
-  url "https://dashboard.quantummemory.ai/api/qaos/download/quantum-agent-os-0.5.44-d4bed51f3a06.tar.gz",
+  url "https://dashboard.quantummemory.ai/api/qaos/download/quantum-agent-os-0.5.45-2bdf68f7f7c7.tar.gz",
       using:   (ENV.key?("HOMEBREW_QUANTUM_LICENCE_AUTH_FILE") || ENV.key?("HOMEBREW_QUANTUM_LICENCE_KEY")) ? (!ENV.fetch("HOMEBREW_CURL_VERBOSE", "").b.downcase.match?(/\A(?:\s*|false|no|off|nil|0)\z/) ? QuantumMemoryCurlVerboseDownloadStrategy : (!ENV.fetch("HOMEBREW_CURLRC", "").b.match?(/\A\s*\z/) ? QuantumMemoryCurlConfigDownloadStrategy : nil)) : QuantumMemoryLicenceMissingDownloadStrategy,
       headers: [ENV.key?("HOMEBREW_QUANTUM_LICENCE_AUTH_FILE") ? "@#{ENV.fetch("HOMEBREW_QUANTUM_LICENCE_AUTH_FILE", nil)}" : "Authorization: Bearer #{ENV.fetch("HOMEBREW_QUANTUM_LICENCE_KEY", nil)}"]
-  sha256 "d4bed51f3a06206968120c3111fb9da6453092cea153ececac35238aa51e1778"
-  version "0.5.44"
+  sha256 "2bdf68f7f7c729472b154a54989b2ed94ea3d1d59fd86c0811cadf0db066d72d"
+  version "0.5.45"
   license :cannot_represent   # proprietary; see LICENSE in the asset
 
   # THE PACK IS SINGLE-ARCHITECTURE, AND THIS IS THE HONEST CONSEQUENCE. The release vendors
@@ -110,7 +110,7 @@ class QuantumAgentOs < Formula
 
   def caveats
     <<~EOS
-      Quantum Memory 0.5.44 is installed. Finish setup with Jack before using it.
+      Quantum Memory 0.5.45 is installed. Finish setup with Jack before using it.
       Save your licence once so that quantum update works:
         quantum license-import --stdin < licence-file
       Replace licence-file with the licence file Jack sent you.

@@ -4,9 +4,9 @@
 class QuantumActivate < Formula
   desc "Activate Quantum Memory with a code, then install it"
   homepage "https://quantummemory.ai"
-  url "https://github.com/KingJackWins/homebrew-quantum-memory/releases/download/quantum-activate-v0.5.27/quantum-activate-0.5.27-5c033c82eaa2.tar.gz"
-  sha256 "5c033c82eaa2ae075b20c0db58f4c052394b938d256e23601739d8df346cee95"
-  version "0.5.27"
+  url "https://github.com/KingJackWins/homebrew-quantum-memory/releases/download/quantum-activate-v0.5.45/quantum-activate-0.5.45-23bf19293973.tar.gz"
+  sha256 "23bf19293973a1eeacef2dde3bcea9fca9e3e7fdbae8609d2d2153f65c843281"
+  version "0.5.45"
   license :cannot_represent
 
   depends_on arch: :arm64
